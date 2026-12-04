@@ -4,8 +4,8 @@
   "name": "Smithwick's",
   "blurb": "Franciscan friars brewed ale on this spot in the 1200s. John Smithwick started his brewery here in 1710 — quietly, since Catholics couldn't legally own property.",
   "model": "../test-3d/data/smithwicks-cup.compressed.ply",
-  "r": 0.47,
-  "sweep": 40
+  "r": 0.46,
+  "sweep": 20
  },
  {
   "slug": "st-marys",
@@ -36,8 +36,8 @@
   "name": "Butter Slip",
   "blurb": "Built in 1616 and lined with butter stalls on market days — its shady steps kept the butter cool, and made the lane famously slippery.",
   "model": "../test-3d/data/butter-slip-cup.compressed.ply",
-  "r": 0.8,
-  "sweep": 25
+  "r": 0.78,
+  "sweep": 12
  },
  {
   "slug": "st-canice",

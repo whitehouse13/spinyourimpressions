@@ -26,7 +26,9 @@ const MODELS = {
   // ?nogrow turns it off.
   // 13j (2026-11-27): Butter Slip has no drone model (always crowded) — the approved painted 2.5D card
   // (butter-slip-2d5/export-splat.py) as flat splats in a shallow relief; sways like Smithwick's.
-  "kilkenny-A:0": { name: "Butter Slip", url: "data/butter-slip-cup.compressed.ply", r: 0.8, scale: 1.6, lift: 1.5, sweep: 25 },
+  // 13l (2026-12-04): realistic model from the 2026-11-28 ground videos (butter-slip-alley.py diorama, filmed
+  // from the Kieran St end only), so it sways just ±12° — further round the unfilmed outsides of the walls show.
+  "kilkenny-A:0": { name: "Butter Slip", url: "data/butter-slip-cup.compressed.ply", r: 0.78, scale: 1.6, lift: 1.5, sweep: 12 },
   "kilkenny-A:1": { name: "St Kieran's College", url: "data/st-kierans-cup.compressed.ply", up: 0.1, r: 0.53, scale: 1.5, lift: 1.5, dx: 0.12, grow: 1.55 },   // 13h: 1.37 -> 1.55 (user 20.11: college a bit bigger, as the castle)
   "kilkenny-A:2": CANICE,
   "kilkenny-B:1": OLD
@@ -34,7 +36,10 @@ const MODELS = {
     : { name: "St Mary's", url: "data/st-marys-cup.compressed.ply", r: 0.34, scale: 1.9, lift: 1.5 },
   // 2026-11-25 shoot, 4K retrain + cleanup (smithwicks-facade.py, 13j): facade only, filmed from the
   // street, so it sways ±sweep degrees around the cup view instead of turning all the way round.
-  "kilkenny-B:0": { name: "Smithwick's", url: "data/smithwicks-cup.compressed.ply", r: 0.47, scale: 1.6, lift: 1.5, sweep: 40 },
+  // 13l (2026-12-04): v3 = drone + ground videos (742 frames, trained at 2000 px), registered to the old frame,
+  // same crop. Sway 40° -> 20° (user, iPhone video 4.12: at +40° it is seen almost side-on — the cup view is
+  // already 52° off the facade).
+  "kilkenny-B:0": { name: "Smithwick's", url: "data/smithwicks-cup.compressed.ply", r: 0.46, scale: 1.6, lift: 1.5, sweep: 20 },
   "kilkenny-B:2": { name: "Kilkenny Castle", url: "data/kilkenny-castle-cup.compressed.ply", up: 0.1, r: 0.48, scale: 1.9, lift: 1.5, dx: 0.22, grow: 1.5 },   // 13g: 1.33 -> 1.5 (user 20.11: castle a bit bigger)
 };
 const params = new URLSearchParams(location.search);
@@ -134,7 +139,7 @@ addEventListener("deviceorientation", (e) => {
 async function askMotion() {   // iOS: must be called from the tap on Start
   try { if (typeof DeviceOrientationEvent?.requestPermission === "function") await DeviceOrientationEvent.requestPermission(); } catch {}
 }
-const BUILD = "13k";   // shown in the HUD so the phone test shows which build is live
+const BUILD = "13l";   // shown in the HUD so the phone test shows which build is live
 const hud = document.getElementById("hud");
 if (!DEBUG) hud.style.display = "none";
 const btn = document.getElementById("start");
@@ -498,7 +503,10 @@ async function startAR() {
       if (rig.userData.placed) {
         const jump = rig.position.distanceTo(goal) / Math.max(0.5, goal.length() * 0.1);
         rig.position.lerp(goal, Math.min(0.5, 0.15 + 0.3 * jump * jump));
-        coneUp.lerp(upC, 0.25).normalize();
+        // 13l (iPhone video 2026-12-04: Butter Slip rocked side to side with the cup still): small changes of the
+        // cup axis are tracking noise → follow slowly; a real tilt (> ~10°) still follows fast.
+        const da = coneUp.angleTo(upC);
+        coneUp.lerp(upC, Math.min(0.3, 0.05 + 2 * da * da)).normalize();
       } else { rig.position.copy(goal); coneUp.copy(upC); rig.userData.placed = true; }
       toCam.copy(rig.position).negate().addScaledVector(coneUp, rig.position.dot(coneUp));
       if (toCam.lengthSq() > 1e-6) {

@@ -6,8 +6,8 @@
   "city": "Kilkenny",
   "cup": "A",
   "model": "../test-3d/data/butter-slip-cup.compressed.ply",
-  "r": 0.8,
-  "sweep": 25,
+  "r": 0.78,
+  "sweep": 12,
   "zoom": 0.75
  },
  {
@@ -39,8 +39,8 @@
   "city": "Kilkenny",
   "cup": "B",
   "model": "../test-3d/data/smithwicks-cup.compressed.ply",
-  "r": 0.47,
-  "sweep": 40,
+  "r": 0.46,
+  "sweep": 20,
   "zoom": 0.9
  },
  {
