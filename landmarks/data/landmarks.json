@@ -6,7 +6,7 @@
   "city": "Kilkenny",
   "cup": "A",
   "model": "../test-3d/data/butter-slip-cup.compressed.ply",
-  "r": 0.78,
+  "r": 0.7,
   "sweep": 12,
   "zoom": 0.75
  },

@@ -28,7 +28,9 @@ const MODELS = {
   // (butter-slip-2d5/export-splat.py) as flat splats in a shallow relief; sways like Smithwick's.
   // 13l (2026-12-04): realistic model from the 2026-11-28 ground videos (butter-slip-alley.py diorama, filmed
   // from the Kieran St end only), so it sways just ±12° — further round the unfilmed outsides of the walls show.
-  "kilkenny-A:0": { name: "Butter Slip", url: "data/butter-slip-cup.compressed.ply", r: 0.78, scale: 1.6, lift: 1.5, sweep: 12 },
+  // 13m (2026-12-06): replaced by the courtyard model (butter-slip-yard.py, oval crop of the 06.12 iPhone video:
+  // the lane towards the house with the arch; sky in the arch removed, so it is see-through).
+  "kilkenny-A:0": { name: "Butter Slip", url: "data/butter-slip-cup.compressed.ply", r: 0.70, scale: 1.6, lift: 1.5, sweep: 12 },
   "kilkenny-A:1": { name: "St Kieran's College", url: "data/st-kierans-cup.compressed.ply", up: 0.1, r: 0.53, scale: 1.5, lift: 1.5, dx: 0.12, grow: 1.55 },   // 13h: 1.37 -> 1.55 (user 20.11: college a bit bigger, as the castle)
   "kilkenny-A:2": CANICE,
   "kilkenny-B:1": OLD
@@ -139,7 +141,7 @@ addEventListener("deviceorientation", (e) => {
 async function askMotion() {   // iOS: must be called from the tap on Start
   try { if (typeof DeviceOrientationEvent?.requestPermission === "function") await DeviceOrientationEvent.requestPermission(); } catch {}
 }
-const BUILD = "13l";   // shown in the HUD so the phone test shows which build is live
+const BUILD = "13m";   // shown in the HUD so the phone test shows which build is live
 const hud = document.getElementById("hud");
 if (!DEBUG) hud.style.display = "none";
 const btn = document.getElementById("start");

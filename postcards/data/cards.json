@@ -36,7 +36,7 @@
   "name": "Butter Slip",
   "blurb": "Built in 1616 and lined with butter stalls on market days — its shady steps kept the butter cool, and made the lane famously slippery.",
   "model": "../test-3d/data/butter-slip-cup.compressed.ply",
-  "r": 0.78,
+  "r": 0.7,
   "sweep": 12
  },
  {
