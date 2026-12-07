@@ -30,7 +30,7 @@ const MODELS = {
   // from the Kieran St end only), so it sways just ±12° — further round the unfilmed outsides of the walls show.
   // 13m (2026-12-06): replaced by the courtyard model (butter-slip-yard.py, oval crop of the 06.12 iPhone video:
   // the lane towards the house with the arch; sky in the arch removed, so it is see-through).
-  "kilkenny-A:0": { name: "Butter Slip", url: "data/butter-slip-cup.compressed.ply", r: 0.70, scale: 1.6, lift: 1.5, sweep: 12 },
+  "kilkenny-A:0": { name: "Butter Slip", url: "data/butter-slip-cup.compressed.ply", r: 0.70, scale: 1.6, lift: 1.5, sweep: 12 },   // 13n: roof + arch passage coloured from the video frames
   "kilkenny-A:1": { name: "St Kieran's College", url: "data/st-kierans-cup.compressed.ply", up: 0.1, r: 0.53, scale: 1.5, lift: 1.5, dx: 0.12, grow: 1.55 },   // 13h: 1.37 -> 1.55 (user 20.11: college a bit bigger, as the castle)
   "kilkenny-A:2": CANICE,
   "kilkenny-B:1": OLD
@@ -67,11 +67,13 @@ const QUALITY = params.has("full") ? "full" : params.has("mid") ? "mid" : params
 const LIFT_X = params.has("lift") ? parseFloat(params.get("lift")) : 1;
 let sizeX = params.has("size") ? parseFloat(params.get("size")) : 1;
 let current = null;
+// 13n (user 07.12: maybe Butter Slip should stand still): ?still turns the sway of sweep models off, to compare.
+const STILL = params.has("still");
 // Turn = finger turn + auto-spin phase; a model with `sweep` sways instead of spinning.
 let userYaw = 0, phase = 0;
 const turn = () => {
   if (state.autospin && !drag) phase += 0.006;
-  const sw = current?.sweep;
+  const sw = STILL ? 0 : current?.sweep;
   spin.rotation.y = userYaw + (sw ? Math.sin(phase * 1.5) * sw * Math.PI / 180 : phase);
 };
 // Levitation (phone test 2026-11-11: the model sat on the rim). Put the model
@@ -141,7 +143,7 @@ addEventListener("deviceorientation", (e) => {
 async function askMotion() {   // iOS: must be called from the tap on Start
   try { if (typeof DeviceOrientationEvent?.requestPermission === "function") await DeviceOrientationEvent.requestPermission(); } catch {}
 }
-const BUILD = "13m";   // shown in the HUD so the phone test shows which build is live
+const BUILD = "13n";   // shown in the HUD so the phone test shows which build is live
 const hud = document.getElementById("hud");
 if (!DEBUG) hud.style.display = "none";
 const btn = document.getElementById("start");
