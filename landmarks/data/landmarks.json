@@ -7,7 +7,7 @@
   "cup": "A",
   "model": "../test-3d/data/butter-slip-cup.compressed.ply",
   "r": 0.7,
-  "sweep": 12,
+  "sweep": 5,
   "zoom": 0.75
  },
  {

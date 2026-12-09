@@ -30,7 +30,7 @@ const MODELS = {
   // from the Kieran St end only), so it sways just ±12° — further round the unfilmed outsides of the walls show.
   // 13m (2026-12-06): replaced by the courtyard model (butter-slip-yard.py, oval crop of the 06.12 iPhone video:
   // the lane towards the house with the arch; sky in the arch removed, so it is see-through).
-  "kilkenny-A:0": { name: "Butter Slip", url: "data/butter-slip-cup.compressed.ply", r: 0.70, scale: 1.6, lift: 1.5, sweep: 12 },   // 13n: roof + arch passage coloured from the video frames
+  "kilkenny-A:0": { name: "Butter Slip", url: "data/butter-slip-cup.compressed.ply", r: 0.70, scale: 1.6, lift: 1.5, sweep: 5 },   // 13o: sway 12 -> 5 (user 09.12: minimal); 13n: roof + arch passage coloured from the video frames; 13o: lane walls splayed x1.6 (user 09.12)
   "kilkenny-A:1": { name: "St Kieran's College", url: "data/st-kierans-cup.compressed.ply", up: 0.1, r: 0.53, scale: 1.5, lift: 1.5, dx: 0.12, grow: 1.55 },   // 13h: 1.37 -> 1.55 (user 20.11: college a bit bigger, as the castle)
   "kilkenny-A:2": CANICE,
   "kilkenny-B:1": OLD
@@ -143,7 +143,7 @@ addEventListener("deviceorientation", (e) => {
 async function askMotion() {   // iOS: must be called from the tap on Start
   try { if (typeof DeviceOrientationEvent?.requestPermission === "function") await DeviceOrientationEvent.requestPermission(); } catch {}
 }
-const BUILD = "13n";   // shown in the HUD so the phone test shows which build is live
+const BUILD = "13o";   // shown in the HUD so the phone test shows which build is live
 const hud = document.getElementById("hud");
 if (!DEBUG) hud.style.display = "none";
 const btn = document.getElementById("start");
@@ -398,6 +398,9 @@ async function startAR() {
     container: document.getElementById("stage"), imageTargetSrc: "data/targets.mind", maxTrack: 1,
     uiLoading: "no", uiScanning: "no", uiError: "no",
     filterMinCF: 0.0001, filterBeta: 0.001, missTolerance: 20,
+    // 13o (Android video 09.12: the model came back late after a lost cup): 2 steady frames to show it
+    // again instead of MindAR's 5 — at Android's ~10 fps that was half a second of nothing. ?warm=<n>.
+    warmupTolerance: params.has("warm") ? parseInt(params.get("warm")) : ANDROID ? 2 : 5,
   });
   if (envId) mindar.environmentDeviceId = envId;   // 13e ?cam=N
   const { renderer, scene, camera } = mindar;
@@ -494,7 +497,14 @@ async function startAR() {
   show();
   const draw = renderer.render.bind(renderer);
   let n = 0, t0 = performance.now();
+  let lastT = performance.now();
   renderer.setAnimationLoop(() => {
+    // 13o (Android video 09.12: the model trailed the cup by ~1 s): the smoothing steps below are per
+    // frame and were tuned at iPhone's ~30 fps; Android draws ~10, so it followed 3x slower. ff = how many
+    // 30-fps frames this one stands for; Android only (?ff turns it on elsewhere, ?noff off).
+    const tNow = performance.now(), ff = (ANDROID || params.has("ff")) && !params.has("noff") ? Math.min(4, Math.max(1, (tNow - lastT) / 33.3)) : 1;
+    lastT = tNow;
+    const fa = (a) => 1 - Math.pow(1 - a, ff);
     renderer.clear();
     draw(scene, camera);
     turn();
@@ -506,11 +516,11 @@ async function startAR() {
       const upC = _da.set(u[0], -u[1], -u[2]).normalize();
       if (rig.userData.placed) {
         const jump = rig.position.distanceTo(goal) / Math.max(0.5, goal.length() * 0.1);
-        rig.position.lerp(goal, Math.min(0.5, 0.15 + 0.3 * jump * jump));
+        rig.position.lerp(goal, fa(Math.min(0.5, 0.15 + 0.3 * jump * jump)));
         // 13l (iPhone video 2026-12-04: Butter Slip rocked side to side with the cup still): small changes of the
         // cup axis are tracking noise → follow slowly; a real tilt (> ~10°) still follows fast.
         const da = coneUp.angleTo(upC);
-        coneUp.lerp(upC, Math.min(0.3, 0.05 + 2 * da * da)).normalize();
+        coneUp.lerp(upC, fa(Math.min(0.3, 0.05 + 2 * da * da))).normalize();
       } else { rig.position.copy(goal); coneUp.copy(upC); rig.userData.placed = true; }
       toCam.copy(rig.position).negate().addScaledVector(coneUp, rig.position.dot(coneUp));
       if (toCam.lengthSq() > 1e-6) {
@@ -576,7 +586,7 @@ async function startAR() {
       // cup and phone still). Small jumps = tracking noise → follow slowly; big moves → fast.
       if (rig.userData.placed) {
         const jump = rig.position.distanceTo(goal) / Math.max(0.5, goal.length() * 0.1);
-        rig.position.lerp(goal, Math.min(0.35, 0.04 + 0.3 * jump * jump));
+        rig.position.lerp(goal, fa(Math.min(0.35, 0.04 + 0.3 * jump * jump)));
       } else { rig.position.copy(goal); rig.userData.placed = true; }
       if (hasGravity && !params.has("nogravity")) {
         const up = gravityUp;
@@ -584,7 +594,7 @@ async function startAR() {
         if (toCam.lengthSq() > 1e-6) {
           toCam.normalize(); side.crossVectors(up, toCam);
           basis.makeBasis(side, up, toCam); rigQ.setFromRotationMatrix(basis);
-          rig.quaternion.slerp(rigQ, 0.08);
+          rig.quaternion.slerp(rigQ, fa(0.08));
         }
       } else rig.quaternion.identity();
       // Adaptive lean (Android, 12l): the model leans TILT towards the viewer so it reads
