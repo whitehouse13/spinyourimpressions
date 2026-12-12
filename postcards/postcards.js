@@ -116,7 +116,7 @@ async function start() {
     const anchor = mindar.addAnchor(i);
     anchor.onTargetFound = () => {
       tracked = anchor; trackedIndex = i; state.target = c.slug; showCard(c);
-      rig.userData.placed = false;
+      rig.userData.placed = false; rig.userData.lockY = undefined;
       if (!c.model) { current = null; rig.visible = false; state.model = "none"; show(); return; }
       current = c; state.model = c.name; rig.visible = true; show();
       userYaw = 0; phase = 0; riseAt = performance.now();
@@ -152,10 +152,14 @@ async function start() {
           goal.copy(pos).addScaledVector(cx, a).addScaledVector(cy, b);
           if (goal.z < -1e-3) top = Math.max(top, goal.y / -goal.z);
         }
+        // User 12.12 (2): tilting the card must NOT move the model up/down on screen — only follow it
+        // left/right. The screen height (y / -z) is taken once, on the first frame after the card is found
+        // (above the card's top edge + GAP), then kept; x and depth follow the card.
         const depth = Math.max(0.05, -pos.z);
+        if (!rig.userData.placed || rig.userData.lockY === undefined)
+          rig.userData.lockY = ((top > -Infinity ? top * depth : pos.y) + GAP) / depth;
         goal.copy(pos);
-        if (top > -Infinity) goal.y = top * depth;
-        goal.y += GAP;
+        goal.y = rig.userData.lockY * depth;
         up.set(0, 1, 0);   // screen up: the model is always seen from the side
       }
       toCam.copy(goal).negate().addScaledVector(up, goal.dot(up));   // towards the camera, level
@@ -168,17 +172,10 @@ async function start() {
       const t = Math.min(1, (performance.now() - riseAt) / RISE_MS), ease = 1 - Math.pow(1 - t, 3);
       const k = Math.max(0.001, (FOOTPRINT / current.r) * ease);
       holder.scale.setScalar(k);
-      // Anti-cellar (user 12.12: tipping the card back lifted the model on screen, we looked up at it and saw
-      // under the ground). elev = the camera's height angle over the model in the screen-up frame (< 0 = looking
-      // up at it): lean more when looking up, less when looking down, so the ground always faces the camera
-      // (elev + lean > 0). Gravity is NOT used here on purpose — see 2026-11-22 (3) above.
-      let lean = LEAN_PARAM ?? current.lean ?? LEAN;
-      if (!flat) {
-        const elev = Math.asin(Math.max(-1, Math.min(1, -goal.clone().normalize().dot(up))));
-        lean = Math.max(0, Math.min(MAX_LEAN, lean - elev, Math.max(lean, 0.15 - elev)));
-      }
-      holder.rotation.x = rig.userData.lean = flat ? 0 : (rig.userData.lean ?? lean) + (lean - (rig.userData.lean ?? lean)) * 0.15;
-      lean = holder.rotation.x;
+      // Fixed lean (user 12.12 (2): one constant angle; the adaptive anti-cellar lean is gone — with the screen
+      // height locked above, the view angle onto the model no longer changes when the card is tilted).
+      let lean = flat ? 0 : Math.min(MAX_LEAN, LEAN_PARAM ?? current.lean ?? LEAN);
+      holder.rotation.x = lean;
       // leaning tips the front of the ground disc down: lift it so it stays over the edge
       holder.position.set(0, flat ? 0 : current.r * k * Math.sin(lean), 0);
       if (drag === null) phase += 0.004;
