@@ -11,7 +11,7 @@ const $ = (s) => document.querySelector(s);
 const status = $("#status");
 window.kccLandmark = { load: "-", fps: 0 };
 
-const list = await (await fetch("data/landmarks.json")).json();
+const list = await (await fetch("data/landmarks.json" + new URL(import.meta.url).search)).json();   // ?v= of this build
 const lm = list.find((x) => x.slug === params.get("l")) || list[0];
 document.title = `${lm.name} in 3D · Spin Your Impressions`;
 $("#name").textContent = lm.name;

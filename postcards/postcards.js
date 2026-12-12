@@ -93,7 +93,7 @@ async function loadModel(c) {
 async function start() {
   const err = $("#err");
   try { if (typeof DeviceOrientationEvent?.requestPermission === "function") await DeviceOrientationEvent.requestPermission(); } catch {}
-  const cards = await (await fetch("data/cards.json")).json();
+  const cards = await (await fetch("data/cards.json" + new URL(import.meta.url).search)).json();   // ?v= of this build
   const mindar = new MindARThree({
     container: $("#stage"), imageTargetSrc: "data/postcards.mind", maxTrack: 1,
     uiLoading: "no", uiScanning: "no", uiError: "no",
