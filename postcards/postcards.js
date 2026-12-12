@@ -70,7 +70,9 @@ rig.visible = false;
 state.mode = "-";
 
 let current = null, loadedUrl = null, riseAt = 0, userYaw = 0, phase = 0, drag = null;
-const MAX_LEAN = 1.0;   // rad, cap of the anti-cellar lean below
+const MAX_LEAN = 1.0;   // rad, cap of the lean below (only the anti-cellar minimum may exceed it)
+const MIN_ELEV = 0.15;  // rad, the camera stays at least this far above the model's ground plane
+const YAW_MAX = (params.has("yawmax") ? parseFloat(params.get("yawmax")) : 35) * Math.PI / 180;   // one-sided scans
 addEventListener("pointerdown", (e) => { if (e.target.id !== "start") drag = e.clientX; });
 addEventListener("pointermove", (e) => { if (drag !== null) { userYaw += (e.clientX - drag) * 0.01; drag = e.clientX; } });
 addEventListener("pointerup", () => { drag = null; });
@@ -116,7 +118,7 @@ async function start() {
     const anchor = mindar.addAnchor(i);
     anchor.onTargetFound = () => {
       tracked = anchor; trackedIndex = i; state.target = c.slug; showCard(c);
-      rig.userData.placed = false; rig.userData.lockY = undefined;
+      rig.userData.placed = false; rig.userData.lockY = undefined; rig.userData.lean = undefined;
       if (!c.model) { current = null; rig.visible = false; state.model = "none"; show(); return; }
       current = c; state.model = c.name; rig.visible = true; show();
       userYaw = 0; phase = 0; riseAt = performance.now();
@@ -164,7 +166,20 @@ async function start() {
       }
       toCam.copy(goal).negate().addScaledVector(up, goal.dot(up));   // towards the camera, level
       if (toCam.lengthSq() < 1e-8) toCam.copy(nrm);
-      toCam.normalize(); side.crossVectors(up, toCam).normalize(); toCam.crossVectors(side, up);
+      toCam.normalize();
+      // User 12.12 (3): the model repeats the card's turn in the hand. Yaw = the card face's turn about screen-up
+      // relative to "facing the camera" (one-sided scans — cards with sweep — capped at ±YAW_MAX); pitch = the
+      // card's tip towards/away from the viewer, added to the card's lean, but never less than needed to keep
+      // the camera MIN_ELEV above the ground (no "cellar" when the card is tipped back).
+      let yaw = 0, pitch = 0;
+      if (!flat) {
+        const fx = nrm.dot(side.crossVectors(up, toCam).normalize()), fz = nrm.dot(toCam);
+        if (fx * fx + fz * fz > 1e-4) yaw = Math.atan2(fx, fz);   // card face turned +θ about up → model turns +θ
+        if (current.sweep) yaw = Math.max(-YAW_MAX, Math.min(YAW_MAX, yaw));
+        pitch = Math.atan2(cy.dot(toCam), cy.dot(up));
+        toCam.applyAxisAngle(up, yaw);
+      }
+      side.crossVectors(up, toCam).normalize(); toCam.crossVectors(side, up);
       goalQ.setFromRotationMatrix(basis.makeBasis(side, up, toCam));
       if (rig.userData.placed && rig.userData.flat === flat) { rig.position.lerp(goal, 0.35); rig.quaternion.slerp(goalQ, 0.35); }
       else { rig.position.copy(goal); rig.quaternion.copy(goalQ); rig.userData.placed = true; rig.userData.flat = flat; }
@@ -172,15 +187,24 @@ async function start() {
       const t = Math.min(1, (performance.now() - riseAt) / RISE_MS), ease = 1 - Math.pow(1 - t, 3);
       const k = Math.max(0.001, (FOOTPRINT / current.r) * ease);
       holder.scale.setScalar(k);
-      // Fixed lean (user 12.12 (2): one constant angle; the adaptive anti-cellar lean is gone — with the screen
-      // height locked above, the view angle onto the model no longer changes when the card is tilted).
-      let lean = flat ? 0 : Math.min(MAX_LEAN, LEAN_PARAM ?? current.lean ?? LEAN);
+      // lean = card lean + card pitch, clamped: e0 = the camera's height angle over the level model (< 0 = we look
+      // up at it); the ground faces us while e0 + lean·cos(yaw) >= MIN_ELEV.
+      let lean = 0;
+      if (!flat) {
+        const e0 = Math.asin(Math.max(-1, Math.min(1, -goal.clone().normalize().dot(up))));
+        const minLean = (MIN_ELEV - e0) / Math.max(0.5, Math.cos(yaw));
+        lean = Math.max(0, minLean, Math.min(MAX_LEAN, (LEAN_PARAM ?? current.lean ?? LEAN) + pitch));
+        lean = Math.min(lean, Math.max(MAX_LEAN, minLean));
+        rig.userData.lean = rig.userData.lean === undefined ? lean : rig.userData.lean + (lean - rig.userData.lean) * 0.3;
+        lean = rig.userData.lean;
+      }
       holder.rotation.x = lean;
       // leaning tips the front of the ground disc down: lift it so it stays over the edge
       holder.position.set(0, flat ? 0 : current.r * k * Math.sin(lean), 0);
       if (drag === null) phase += 0.004;
-      // sweep (Smithwick's, Butter Slip — seen from one side only): sway ±sweep° instead of a full turn
-      spin.rotation.y = userYaw + (current.sweep ? Math.sin(phase * 2.2) * current.sweep * Math.PI / 180 : phase);
+      // one-sided scans (sweep: Smithwick's, Butter Slip): no automatic sway any more (user 12.12 (3)) — they turn
+      // only with the card (yaw above) or a finger drag; all-round models keep their slow turn on top of that.
+      spin.rotation.y = userYaw + (current.sweep ? 0 : phase);
       splatCamera.projectionMatrix.copy(camera.projectionMatrix);
       // MindAR's near plane is 10, past the shrunk model; use near 0.01, far 100.
       splatCamera.projectionMatrix.elements[10] = -100.01 / 99.99;
