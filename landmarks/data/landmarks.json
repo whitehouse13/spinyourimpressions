@@ -40,7 +40,7 @@
   "cup": "B",
   "model": "../test-3d/data/smithwicks-cup.compressed.ply",
   "r": 0.46,
-  "sweep": 20,
+  "sweep": 5,
   "zoom": 0.9
  },
  {

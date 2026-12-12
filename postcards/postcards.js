@@ -26,7 +26,8 @@ const DEBUG = params.has("debug");
 const FOOTPRINT = 0.55 * (params.has("size") ? parseFloat(params.get("size")) : 1);   // model ground radius, card widths
 const RISE_MS = 900;
 const ONCARD = params.has("oncard");
-const LEAN = 0.25;        // rad, top towards the viewer (cup page 13d: 0.2-0.28)
+const LEAN = 0.25;        // rad, top towards the viewer (cup page 13d: 0.2-0.28); a card may set its own "lean"
+const LEAN_PARAM = params.has("lean") ? parseFloat(params.get("lean")) : null;   // ?lean=0.4 to try a value on the phone
 const GAP = 0.15;         // card widths between the card's top edge and the model's ground
 
 // Gravity "up" in camera axes (x right, y up, z towards the viewer), as on the cup page.
@@ -166,9 +167,10 @@ async function start() {
       const t = Math.min(1, (performance.now() - riseAt) / RISE_MS), ease = 1 - Math.pow(1 - t, 3);
       const k = Math.max(0.001, (FOOTPRINT / current.r) * ease);
       holder.scale.setScalar(k);
-      holder.rotation.x = flat ? 0 : LEAN;
+      const lean = LEAN_PARAM ?? current.lean ?? LEAN;
+      holder.rotation.x = flat ? 0 : lean;
       // leaning tips the front of the ground disc down: lift it so it stays over the edge
-      holder.position.set(0, flat ? 0 : current.r * k * Math.sin(LEAN), 0);
+      holder.position.set(0, flat ? 0 : current.r * k * Math.sin(lean), 0);
       if (drag === null) phase += 0.004;
       // sweep (Smithwick's, Butter Slip — seen from one side only): sway ±sweep° instead of a full turn
       spin.rotation.y = userYaw + (current.sweep ? Math.sin(phase * 2.2) * current.sweep * Math.PI / 180 : phase);
