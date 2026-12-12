@@ -41,7 +41,7 @@ const MODELS = {
   // 13l (2026-12-04): v3 = drone + ground videos (742 frames, trained at 2000 px), registered to the old frame,
   // same crop. Sway 40° -> 20° (user, iPhone video 4.12: at +40° it is seen almost side-on — the cup view is
   // already 52° off the facade).
-  "kilkenny-B:0": { name: "Smithwick's", url: "data/smithwicks-cup.compressed.ply", r: 0.46, scale: 1.6, lift: 1.5, sweep: 5 },   // 13p: sway 20 -> 5 (user 12.12: v3 approved, same minimal sway as Butter Slip)
+  "kilkenny-B:0": { name: "Smithwick's", url: "data/smithwicks-cup.compressed.ply", r: 0.46, scale: 1.6, lift: 1.5, sweep: 20 },   // 13p: 20 -> 5 reverted the same day (user 12.12: Smithwick's stays as it was; only Butter Slip ±5)
   "kilkenny-B:2": { name: "Kilkenny Castle", url: "data/kilkenny-castle-cup.compressed.ply", up: 0.1, r: 0.48, scale: 1.9, lift: 1.5, dx: 0.22, grow: 1.5 },   // 13g: 1.33 -> 1.5 (user 20.11: castle a bit bigger)
 };
 const params = new URLSearchParams(location.search);
@@ -143,7 +143,7 @@ addEventListener("deviceorientation", (e) => {
 async function askMotion() {   // iOS: must be called from the tap on Start
   try { if (typeof DeviceOrientationEvent?.requestPermission === "function") await DeviceOrientationEvent.requestPermission(); } catch {}
 }
-const BUILD = "13o";   // shown in the HUD so the phone test shows which build is live
+const BUILD = "13q";   // shown in the HUD so the phone test shows which build is live
 const hud = document.getElementById("hud");
 if (!DEBUG) hud.style.display = "none";
 const btn = document.getElementById("start");

@@ -5,7 +5,7 @@
   "blurb": "Franciscan friars brewed ale on this spot in the 1200s. John Smithwick started his brewery here in 1710 — quietly, since Catholics couldn't legally own property.",
   "model": "../test-3d/data/smithwicks-cup.compressed.ply",
   "r": 0.46,
-  "sweep": 5,
+  "sweep": 20,
   "lean": null
  },
  {
