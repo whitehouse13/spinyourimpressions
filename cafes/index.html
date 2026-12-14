@@ -20,7 +20,8 @@ html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--paper); color: var(--ink);
   font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 main { max-width: 560px; margin: 0 auto; padding: 20px 16px calc(32px + env(safe-area-inset-bottom)); }
-h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; letter-spacing: .01em; }
+h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; letter-spacing: .01em; text-wrap: balance; }
+p, li, .card b { text-wrap: pretty; }   /* no single word left alone on the last line */
 h1 { font-size: 2rem; line-height: 1.15; margin: 14px 0 10px; }
 h2 { font-size: 1.35rem; margin: 0 0 12px; }
 p { margin: 0 0 12px; }
@@ -97,7 +98,7 @@ footer a { color: inherit; }
 
   <div class="pane" id="p-cafes" role="tabpanel" aria-labelledby="t-cafes">
   <h1>Your cup, made for your café</h1>
-  <p class="muted">Your logo, your own design, any size — or our ready Kilkenny cup: a sleeve that turns to show Kilkenny's landmarks, which come to life in 3D on a phone.</p>
+  <p class="muted" style="text-wrap:balance">Your logo, your own design, any size — or our ready Kilkenny cup: a sleeve that turns to show Kilkenny's landmarks, which come to life in 3D on a phone.</p>
   <ul class="chips" aria-label="What we can make">
     <li>Your logo</li><li>Your design</li><li>Any size</li><li>Ready Kilkenny cup</li>
   </ul>
@@ -106,10 +107,10 @@ footer a { color: inherit; }
   </div>
 
   <div class="stage">
-    <video id="v" src="cup-A.mp4" poster="cup-A.jpg" autoplay muted loop playsinline preload="auto"></video>
+    <video id="v" poster="cup-stmarys.jpg" muted loop playsinline preload="none"></video>
   </div>
   <div class="tabs" role="group" aria-label="Choose a design">
-    <button class="tab" data-v="A" aria-pressed="true"><b>Cup A</b>Butter Slip · St Kieran's · St Canice's</button>
+    <button class="tab" data-v="A" aria-pressed="false"><b>Cup A</b>Butter Slip · St Kieran's · St Canice's</button>
     <button class="tab" data-v="B" aria-pressed="false"><b>Cup B</b>Smithwick's · St Mary's · Kilkenny Castle</button>
   </div>
 
@@ -239,12 +240,13 @@ footer a { color: inherit; }
 </main>
 <script>
 (function () {
-  var v = document.getElementById('v');
+  // The first screen shows cup B still, St Mary's in the window (user 14.12); a cup tab starts the spin.
+  var v = document.getElementById('v'), started = false;
   document.querySelectorAll('.tab').forEach(function (t) {
     t.addEventListener('click', function () {
       var k = t.dataset.v;
       document.querySelectorAll('.tab').forEach(function (o) { o.setAttribute('aria-pressed', o === t); });
-      v.poster = 'cup-' + k + '.jpg'; v.src = 'cup-' + k + '.mp4';
+      started = true; v.poster = 'cup-' + k + '.jpg'; v.src = 'cup-' + k + '.mp4';
       var p = v.play(); if (p && p.catch) p.catch(function () {});
     });
   });
@@ -255,7 +257,7 @@ footer a { color: inherit; }
       tabs[n].setAttribute('aria-selected', on);
       document.getElementById('p-' + n).hidden = !on;
     });
-    if (k === 'shops') v.pause(); else { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    if (k === 'shops') v.pause(); else if (started) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
     if (push) history.replaceState(null, '', k === 'shops' ? '#shops' : location.pathname);
   }
   tabs.cafes.addEventListener('click', function () { show('cafes', true); });
