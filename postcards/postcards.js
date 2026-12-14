@@ -27,7 +27,7 @@ const FOOTPRINT = 0.55 * (params.has("size") ? parseFloat(params.get("size")) : 
 const RISE_MS = 900;
 const ONCARD = params.has("oncard");
 const LEAN = 0.25;        // rad, top towards the viewer (cup page 13d: 0.2-0.28); a card may set its own "lean"
-const TILT = params.has("tilt") ? parseFloat(params.get("tilt")) : 1;   // ?tilt=0.85 = 15% less forward lean (user 14.12, trial)
+const TILT = params.has("tilt") ? parseFloat(params.get("tilt")) : 0.85;   // forward lean × 0.85 (user 14.12: 15% less); ?tilt= to try others
 const LEAN_PARAM = params.has("lean") ? parseFloat(params.get("lean")) : null;   // ?lean=0.4 to try a value on the phone
 const GAP = 0.15;         // card widths between the card's top edge and the model's ground
 
