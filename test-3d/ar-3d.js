@@ -96,6 +96,10 @@ const MIN_LEAN = params.has("minlean") ? parseFloat(params.get("minlean")) : 0.2
 const FOOT = params.has("foot") ? parseFloat(params.get("foot")) : 0.72;   // 12u: 0.8 -> 0.72 (≈ the rim, 9.4 cm across), the disc overhung the rim towards the camera
 // 12u (iPhone 12t video 2026-11-19: St Mary's at eye level leaned 14° and floated ~2.5 cm, the castle
 // ~1.7 cm): the lean is capped so it no longer lifts the model when the phone is low; ?maxlean=<rad>.
+// 14.12 trial (user: Butter Slip 15% less lean, as approved on its postcard): ?bstilt=0.85 scales the lean of
+// Butter Slip only; without it every model, Butter Slip too, stays as approved.
+const BS_TILT = params.has("bstilt") ? parseFloat(params.get("bstilt")) : 1;
+const leanK = () => (current && current.name === "Butter Slip" ? BS_TILT : 1);
 const MAX_LEAN = params.has("maxlean") ? parseFloat(params.get("maxlean")) : 0.28;
 const place = () => {
   if (!current) return;
@@ -529,7 +533,7 @@ async function startAR() {
       }
       if (LEAN && !TUNE) {
         const elev = Math.asin(Math.max(-1, Math.min(1, -_db.copy(rig.position).normalize().dot(coneUp))));
-        holder.rotation.x += (Math.max(MIN_LEAN, Math.min(MAX_LEAN, TILT, TILT - elev)) - holder.rotation.x) * 0.1;
+        holder.rotation.x += (Math.max(MIN_LEAN, Math.min(MAX_LEAN, TILT, TILT - elev)) * leanK() - holder.rotation.x) * 0.1;
       }
       if (current) {
         const k = (current.r ? FOOT / current.r : current.scale * SCALE_X) * sizeX * (params.has("nogrow") ? 1 : current.grow || 1);
@@ -602,7 +606,7 @@ async function startAR() {
       // hand, 2026-11-14). Lean less by the camera's height angle over the cup.
       if (LEAN && hasGravity && !TUNE) {
         const elev = Math.asin(Math.max(-1, Math.min(1, -rig.position.clone().normalize().dot(gravityUp))));
-        const want = Math.max(MIN_LEAN, Math.min(MAX_LEAN, TILT, TILT - elev));
+        const want = Math.max(MIN_LEAN, Math.min(MAX_LEAN, TILT, TILT - elev)) * leanK();
         if (Math.abs(want - holder.rotation.x) > 0.01) { holder.rotation.x += (want - holder.rotation.x) * 0.1; place(); }
       }
       splatCamera.projectionMatrix.copy(camera.projectionMatrix);
