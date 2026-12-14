@@ -44,6 +44,9 @@ section { margin-top: 28px; }
   color: var(--accent); background: transparent; font: inherit; font-weight: 600;
   text-decoration: none; cursor: pointer; }
 .btn.primary { background: var(--accent); color: #fff; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 14px; padding: 0; list-style: none; }
+.chips li { background: var(--accent); color: #fff; font-size: .85rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; }
+@media (prefers-color-scheme: dark) { .chips li { color: #13100c; } }
 @media (prefers-color-scheme: dark) { .btn.primary { color: #13100c; } }
 .stack { display: grid; gap: 10px; }
 
@@ -93,8 +96,14 @@ footer a { color: inherit; }
   </div>
 
   <div class="pane" id="p-cafes" role="tabpanel" aria-labelledby="t-cafes">
-  <h1>A coffee cup your guests take home</h1>
-  <p class="muted">A 16oz cup with a sleeve that turns. Spin it and Kilkenny landmarks appear in the window. Point a phone at it and they come to life.</p>
+  <h1>Your cup, made for your café</h1>
+  <p class="muted">Your logo, your own design, any size — or our ready Kilkenny cup: a sleeve that turns to show Kilkenny's landmarks, which come to life in 3D on a phone.</p>
+  <ul class="chips" aria-label="What we can make">
+    <li>Your logo</li><li>Your design</li><li>Any size</li><li>Ready Kilkenny cup</li>
+  </ul>
+  <div class="stack" style="margin-bottom:16px">
+    <a class="btn primary" href="mailto:hello@spinyourimpressions.ie?subject=Custom%20cup%20for%20my%20caf%C3%A9&body=Caf%C3%A9%20name%3A%0ATown%3A%0AWhat%20you%20have%20in%20mind%20(logo%2C%20your%20building%2C%20your%20own%20design%2C%20cup%20size)%3A%0ARoughly%20how%20many%20cups%3A%0A">Ask about your cup</a>
+  </div>
 
   <div class="stage">
     <video id="v" src="cup-A.mp4" poster="cup-A.jpg" autoplay muted loop playsinline preload="auto"></video>
@@ -132,16 +141,17 @@ footer a { color: inherit; }
     </div>
   </section>
 
-  <section>
+  <section id="custom">
     <h2>Your café, your cup</h2>
-    <p>Beyond our Kilkenny designs, we can make a cup that's yours: your logo on the sleeve, your building or street in the window, or a design made from scratch around your café's story.</p>
+    <p>We can make any cup for you: your logo on the sleeve, your building or street in the window, a design made from scratch around your café's story, in the size you use.</p>
     <div class="cards">
-      <div class="card"><b>Your logo</b><p>Add your café's logo to the sleeve of our Kilkenny cup.</p></div>
-      <div class="card"><b>Your own design</b><p>We draw your building, your street or your town and build the cup around it. AR can be added too.</p></div>
+      <div class="card"><b>Your logo</b><p>Your café's logo on our Kilkenny cup, or on a cup designed for you.</p></div>
+      <div class="card"><b>Your own design</b><p>We paint your building, your street or your town for the sleeve and the view inside, and build the cup around it. AR can be added too.</p></div>
+      <div class="card"><b>Any size</b><p>Our ready cup is a standard 16oz; a custom cup can be the size you serve.</p></div>
       <div class="card"><b>From idea to print</b><p>We handle the design, the print files and production. Tell us what you have in mind and we'll come back with a proposal. Design work is quoted separately.</p></div>
     </div>
     <div class="stack" style="margin-top:12px">
-      <a class="btn" href="mailto:hello@spinyourimpressions.ie?subject=Custom%20cup%20for%20my%20caf%C3%A9&body=Caf%C3%A9%20name%3A%0ATown%3A%0AWhat%20you%20have%20in%20mind%20(logo%2C%20your%20building%2C%20your%20own%20design)%3A%0ARoughly%20how%20many%20cups%3A%0A">Ask about a custom cup</a>
+      <a class="btn" href="mailto:hello@spinyourimpressions.ie?subject=Custom%20cup%20for%20my%20caf%C3%A9&body=Caf%C3%A9%20name%3A%0ATown%3A%0AWhat%20you%20have%20in%20mind%20(logo%2C%20your%20building%2C%20your%20own%20design%2C%20cup%20size)%3A%0ARoughly%20how%20many%20cups%3A%0A">Ask about a custom cup</a>
     </div>
   </section>
 
@@ -168,7 +178,7 @@ footer a { color: inherit; }
     <figure><img src="pc-smithwicks.jpg" alt="Smithwick's postcard" loading="lazy"><figcaption>Smithwick's</figcaption></figure>
     <figure><img src="pc-butter-slip.jpg" alt="Butter Slip postcard" loading="lazy"><figcaption>Butter Slip</figcaption></figure>
   </div>
-  <p class="muted" style="font-size:.9rem">Swipe to see all six. Four come alive in 3D today; Smithwick's and Butter Slip are on the way.</p>
+  <p class="muted" style="font-size:.9rem">Swipe to see all six. All six come alive in 3D.</p>
 
   <section>
     <h2>Try it on a postcard</h2>
