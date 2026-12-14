@@ -96,9 +96,9 @@ const MIN_LEAN = params.has("minlean") ? parseFloat(params.get("minlean")) : 0.2
 const FOOT = params.has("foot") ? parseFloat(params.get("foot")) : 0.72;   // 12u: 0.8 -> 0.72 (≈ the rim, 9.4 cm across), the disc overhung the rim towards the camera
 // 12u (iPhone 12t video 2026-11-19: St Mary's at eye level leaned 14° and floated ~2.5 cm, the castle
 // ~1.7 cm): the lean is capped so it no longer lifts the model when the phone is low; ?maxlean=<rad>.
-// 14.12 trial (user: Butter Slip 15% less lean, as approved on its postcard): ?bstilt=0.85 scales the lean of
-// Butter Slip only; without it every model, Butter Slip too, stays as approved.
-const BS_TILT = params.has("bstilt") ? parseFloat(params.get("bstilt")) : 1;
+// 14.12 (user): Butter Slip only — its lean × BS_TILT (1.15 = 15% more towards the viewer, size unchanged);
+// every other model stays as approved. ?bstilt= to try other values.
+const BS_TILT = params.has("bstilt") ? parseFloat(params.get("bstilt")) : 1.15;   // approved 14.12: Butter Slip leans 15% more towards the viewer
 const leanK = () => (current && current.name === "Butter Slip" ? BS_TILT : 1);
 const MAX_LEAN = params.has("maxlean") ? parseFloat(params.get("maxlean")) : 0.28;
 const place = () => {
