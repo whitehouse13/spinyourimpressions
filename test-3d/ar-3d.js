@@ -98,7 +98,7 @@ const FOOT = params.has("foot") ? parseFloat(params.get("foot")) : 0.72;   // 12
 // ~1.7 cm): the lean is capped so it no longer lifts the model when the phone is low; ?maxlean=<rad>.
 // 14.12 (user): Butter Slip only — its lean × BS_TILT (1.15 = 15% more towards the viewer, size unchanged);
 // every other model stays as approved. ?bstilt= to try other values.
-const BS_TILT = params.has("bstilt") ? parseFloat(params.get("bstilt")) : 1.15;   // approved 14.12: Butter Slip leans 15% more towards the viewer
+const BS_TILT = params.has("bstilt") ? parseFloat(params.get("bstilt")) : 1.265;   // 14.12: Butter Slip leans 15% more, then another 10% (1.15 × 1.1) towards the viewer
 const leanK = () => (current && current.name === "Butter Slip" ? BS_TILT : 1);
 const MAX_LEAN = params.has("maxlean") ? parseFloat(params.get("maxlean")) : 0.28;
 const place = () => {
