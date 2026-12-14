@@ -29,7 +29,7 @@ const ONCARD = params.has("oncard");
 const LEAN = 0.25;        // rad, top towards the viewer (cup page 13d: 0.2-0.28); a card may set its own "lean"
 const TILT = params.has("tilt") ? parseFloat(params.get("tilt")) : 0.85;   // forward lean × 0.85 (user 14.12: 15% less); ?tilt= to try others
 const LEAN_PARAM = params.has("lean") ? parseFloat(params.get("lean")) : null;   // ?lean=0.4 to try a value on the phone
-const GAP = 0.15;         // card widths between the card's top edge and the model's ground
+const GAP = params.has("gap") ? parseFloat(params.get("gap")) : 0;   // card widths between the card's top edge and the model's ground (user 14.12: 0)
 
 // Gravity "up" in camera axes (x right, y up, z towards the viewer), as on the cup page.
 const gravityUp = new THREE.Vector3(0, 1, 0);
@@ -119,7 +119,7 @@ async function start() {
     const anchor = mindar.addAnchor(i);
     anchor.onTargetFound = () => {
       tracked = anchor; trackedIndex = i; state.target = c.slug; showCard(c);
-      rig.userData.placed = false; rig.userData.lockY = undefined; rig.userData.lean = undefined;
+      rig.userData.placed = false; rig.userData.lean = undefined;
       if (!c.model) { current = null; rig.visible = false; state.model = "none"; show(); return; }
       current = c; state.model = c.name; rig.visible = true; show();
       userYaw = 0; phase = 0; riseAt = performance.now();
@@ -155,14 +155,12 @@ async function start() {
           goal.copy(pos).addScaledVector(cx, a).addScaledVector(cy, b);
           if (goal.z < -1e-3) top = Math.max(top, goal.y / -goal.z);
         }
-        // User 12.12 (2): tilting the card must NOT move the model up/down on screen — only follow it
-        // left/right. The screen height (y / -z) is taken once, on the first frame after the card is found
-        // (above the card's top edge + GAP), then kept; x and depth follow the card.
+        // User 14.12: the model starts exactly where the card ends — its ground's lowest point on screen sits on
+        // the card's top edge (set below, after the lean is known); x and depth follow the card.
         const depth = Math.max(0.05, -pos.z);
-        if (!rig.userData.placed || rig.userData.lockY === undefined)
-          rig.userData.lockY = ((top > -Infinity ? top * depth : pos.y) + GAP) / depth;
         goal.copy(pos);
-        goal.y = rig.userData.lockY * depth;
+        if (top > -Infinity) goal.y = top * depth; else { top = (pos.y + halfH) / depth; goal.y = pos.y + halfH; }
+        rig.userData.top = top; rig.userData.depth = depth;
         up.set(0, 1, 0);   // screen up: the model is always seen from the side
       }
       toCam.copy(goal).negate().addScaledVector(up, goal.dot(up));   // towards the camera, level
@@ -182,8 +180,6 @@ async function start() {
       }
       side.crossVectors(up, toCam).normalize(); toCam.crossVectors(side, up);
       goalQ.setFromRotationMatrix(basis.makeBasis(side, up, toCam));
-      if (rig.userData.placed && rig.userData.flat === flat) { rig.position.lerp(goal, 0.35); rig.quaternion.slerp(goalQ, 0.35); }
-      else { rig.position.copy(goal); rig.quaternion.copy(goalQ); rig.userData.placed = true; rig.userData.flat = flat; }
       // Rise: grow with an ease-out over RISE_MS, then turn slowly.
       const t = Math.min(1, (performance.now() - riseAt) / RISE_MS), ease = 1 - Math.pow(1 - t, 3);
       const k = Math.max(0.001, (FOOTPRINT / current.r) * ease);
@@ -199,9 +195,25 @@ async function start() {
         rig.userData.lean = rig.userData.lean === undefined ? lean : rig.userData.lean + (lean - rig.userData.lean) * 0.3;
         lean = rig.userData.lean;
       }
+      if (!flat) {
+        // Sit the ground on the card's top edge: the lowest on-screen point of the model's ground ring (radius r,
+        // leaned, turned) must be at the card's top. Two passes (moving the model changes the projection a little).
+        const cl = Math.cos(lean), sl = Math.sin(lean), R = current.r * k;
+        for (let pass = 0; pass < 2; pass++) {
+          let low = Infinity;
+          for (let i = 0; i < 24; i++) {
+            const ph = i * Math.PI / 12, z = R * Math.sin(ph);
+            cy.set(R * Math.cos(ph), -z * sl, z * cl).applyQuaternion(goalQ).add(goal);
+            if (cy.z < -1e-3) low = Math.min(low, cy.y / -cy.z);
+          }
+          if (low < Infinity) goal.y += (rig.userData.top - low) * rig.userData.depth;
+        }
+        goal.y += GAP;
+      }
+      if (rig.userData.placed && rig.userData.flat === flat) { rig.position.lerp(goal, 0.35); rig.quaternion.slerp(goalQ, 0.35); }
+      else { rig.position.copy(goal); rig.quaternion.copy(goalQ); rig.userData.placed = true; rig.userData.flat = flat; }
       holder.rotation.x = lean;
-      // leaning tips the front of the ground disc down: lift it so it stays over the edge
-      holder.position.set(0, flat ? 0 : current.r * k * Math.sin(lean), 0);
+      holder.position.set(0, 0, 0);   // the ground ring is placed on the card edge above
       if (drag === null) phase += 0.004;
       // one-sided scans (sweep: Smithwick's, Butter Slip): no automatic sway any more (user 12.12 (3)) — they turn
       // only with the card (yaw above) or a finger drag; all-round models keep their slow turn on top of that.
